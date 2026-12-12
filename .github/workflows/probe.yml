@@ -1,0 +1,11 @@
+name: probe
+on: { push: { branches: [ci-probe] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::warning title=probe::node $(node -v) java $(java -version 2>&1 | head -1) android=${ANDROID_HOME}"
+          ls $ANDROID_HOME/build-tools | tail -3 | sed 's/^/::warning title=bt::/'
+          ls $ANDROID_HOME/platforms | tail -3 | sed 's/^/::warning title=pl::/'
