@@ -1,0 +1,20 @@
+{
+  "name": "fluke-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fluke Atlas \u2014 an interactive atlas of contingency, evidence and historical interpretation (TR/EN).",
+  "author": "Eray Yazga\u00e7",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "validate": "node scripts/validate-content.mjs",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test": "npm run validate && npm run build && npm run test:unit",
+    "package:offline": "node scripts/package-offline.mjs",
+    "test:e2e": "python3 tests/e2e/walkthrough.py"
+  }
+}

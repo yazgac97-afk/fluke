@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#191F27">
+<meta name="description" content="Fluke Atlas — an interactive atlas of contingency, evidence and historical interpretation.">
+<title>Fluke Atlas</title>
+<link rel="icon" href="data:image/svg+xml,__FAVICON__">
+<script>
+/* no-flash theme: resolve the saved preference before the first paint */
+(function () {
+  var p = {}; try { p = JSON.parse(localStorage.getItem('fa.prefs.mirror') || localStorage.getItem('fa.prefs') || '{}') || {}; } catch (e) { }
+  var dark = !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+  var th = p.theme === 'light' ? 'light' : p.theme === 'system' ? (dark ? 'dark' : 'light') : p.theme === 'contrast' ? (dark ? 'contrast' : 'contrast-light') : 'dark';
+  document.documentElement.setAttribute('data-theme', th);
+  if (p.lang === 'en') document.documentElement.lang = 'en';
+})();
+</script>
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<noscript>Fluke Atlas JavaScript gerektirir. / Fluke Atlas requires JavaScript.</noscript>
+<div id="app"><div class="boot" role="status">Fluke Atlas…</div></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script>
+const __FA_VERSION__ = '__VERSION__';
+__DATA__
+(() => {
+'use strict';
+__APP__
+})();
+</script>
+</body>
+</html>

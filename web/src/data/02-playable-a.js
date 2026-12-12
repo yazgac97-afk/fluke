@@ -1,6 +1,6 @@
 /* ===== Veri katmanı 2: diğer oynatılabilir vakalar (özgün özetler) ===== */
 const S = (id, date, year, place, actors, observed, then, now, visual, refs, claims, decision) =>
-  ({ id, date, year, place, actors, observed, then, now, visual, refs, claims, decision: !!decision });
+  ({ id, date, year, place, actors, observed, then, now, visual, refs, claims, decision: !!decision, ...(year == null ? { dateNote: 'unknown' } : {}) });
 const C = (tag, t, s) => ({ tag, t, s });
 const N = (id, kind, col, row, n, scene) => ({ id, kind, col, row, n, scene });
 const E = (id, a, b, tag, why, s) => ({ id, a, b, tag, why, s });

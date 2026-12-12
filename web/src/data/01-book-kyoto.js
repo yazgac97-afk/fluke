@@ -89,7 +89,7 @@ const KYOTO = {
   concepts: ['contingency', 'counterfactual', 'chance', 'decision'],
   status: 'conflict',
   scenes: [
-    { id: 'k1', date: L(`Ekim 1926`, `October 1926`), year: 1926.8, place: L(`Kyoto, Miyako Hotel`, `Kyoto, Miyako Hotel`),
+    { id: 'k1', date: L(`Ekim 1926`, `October 1926`), year: 1926.8, dateNote: 'disputed', place: L(`Kyoto, Miyako Hotel`, `Kyoto, Miyako Hotel`),
       actors: [`Henry L. Stimson`, `Mabel Stimson`],
       observed: L(`Stimson çifti Kyoto'ya trenle gelir, Miyako Hotel'e yerleşir ve şehri gezer. O tarihte Henry Stimson özel bir yolcudur; ziyaretin ilerideki bir savaşla hiçbir ilgisi yoktur.`,
                   `The Stimsons arrive in Kyoto by train, check into the Miyako Hotel and tour the city. At this point Henry Stimson is a private traveller; the visit has nothing to do with any future war.`),
@@ -103,7 +103,11 @@ const KYOTO = {
       refs: [{ s: 'book', pdf: 5 }, { s: 'cary1975' }, { s: 'wik2025' }],
       claims: [
         { tag: 'event', t: L(`Stimson çifti 1926'da Kyoto'da Miyako Hotel'de kaldı.`, `The Stimsons stayed at the Miyako Hotel in Kyoto in 1926.`), s: ['book', 'wik2025'] },
-        { tag: 'conflict', t: L(`Ziyaretin tarihi ve süresi: kitap 30 Ekim/6 gün; 2025 incelemesi 2–3 Ekim.`, `Date and length: book 30 Oct/6 days; 2025 study 2–3 Oct.`), s: ['book', 'cary1975', 'wik2025'] },
+        { tag: 'conflict', t: L(`Ziyaretin tarihi ve süresi: kitap 30 Ekim/6 gün; 2025 incelemesi 2–3 Ekim.`, `Date and length: book 30 Oct/6 days; 2025 study 2–3 Oct.`), s: ['book', 'cary1975', 'wik2025'],
+          dispute: { open: L(`Henry Stimson'ın 1926'daki Kyoto kaydının hangi tarihe ve kaç geceye ait olduğu çözülmüş değil.`, `Which date and how many nights the 1926 Kyoto record of Henry Stimson belongs to is unresolved.`),
+            accounts: [
+              { t: L(`30 Ekim 1926'da gelip altı gece kaldı.`, `Arrived 30 October 1926 and stayed six nights.`), s: ['book', 'cary1975'] },
+              { t: L(`2–3 Ekim 1926'da kaldı; 30 Ekim kaydı akrabası olmayan başka bir Stimson ailesine ait.`, `Stayed 2–3 October 1926; the 30 October entry belongs to an unrelated Stimson family.`), s: ['wik2025'] }] } },
         { tag: 'klaas', t: L(`Klaas bu geziyi "tarihin belki de en sonuçlu gezisi" gibi bir çerçeveye yerleştirir.`, `Klaas frames this trip as perhaps the most consequential sightseeing trip in history.`), s: ['book'] }
       ] },
     { id: 'k2', date: L(`1926 → 1945`, `1926 → 1945`), year: 1935, place: L(`Aradaki yıllar`, `The years between`),
@@ -203,8 +207,17 @@ const KYOTO = {
       refs: [{ s: 'book', pdf: 7 }, { s: 'book', pdf: 8 }, { s: 'well2014ko' }, { s: 'ahf' }, { s: 'hhNag' }],
       claims: [
         { tag: 'event', t: L(`Kokura'da hedef görülemedi; görev Nagasaki'ye kaydı.`, `Kokura could not be seen; the mission shifted to Nagasaki.`), s: ['book', 'well2014ko'] },
-        { tag: 'conflict', t: L(`Görüşün kapanma nedeni: kitap "beklenmedik bulutlar" der; Wellerstein bulut, duman ve başka olasılıkları tartar.`, `Cause of obscuration: the book says unexpected clouds; Wellerstein weighs cloud, smoke and other options.`), s: ['book', 'well2014ko'] },
-        { tag: 'conflict', t: L(`Nagasaki ölü sayısı tahminleri 39.000–80.000 arasında değişir.`, `Nagasaki death estimates range 39,000–80,000.`), s: ['book', 'ahf', 'hhNag'] }
+        { tag: 'conflict', t: L(`Görüşün kapanma nedeni: kitap "beklenmedik bulutlar" der; Wellerstein bulut, duman ve başka olasılıkları tartar.`, `Cause of obscuration: the book says unexpected clouds; Wellerstein weighs cloud, smoke and other options.`), s: ['book', 'well2014ko'],
+          dispute: { open: L(`9 Ağustos'ta Kokura üzerindeki görüşü neyin kapattığı belgelerden kesin olarak çıkarılamıyor.`, `What obscured Kokura on 9 August cannot be settled from the records.`),
+            accounts: [
+              { t: L(`Beklenmedik bulutlar hedefi kapattı.`, `Unexpected clouds covered the target.`), s: ['book'] },
+              { t: L(`Bulut, önceki gün bombalanan Yahata'dan gelen duman ve başka etkenler birlikte tartılmalı; tek neden kesin değil.`, `Cloud, smoke from Yahata (bombed the day before) and other factors have to be weighed; no single cause is certain.`), s: ['well2014ko'] }] } },
+        { tag: 'conflict', t: L(`Nagasaki ölü sayısı tahminleri 39.000–80.000 arasında değişir.`, `Nagasaki death estimates range 39,000–80,000.`), s: ['book', 'ahf', 'hhNag'],
+          dispute: { open: L(`1945 sonuna kadarki ölüm sayısı için tek bir kesin rakam yok; tahminler kapsam ve yönteme göre değişiyor.`, `There is no single settled figure for deaths by the end of 1945; estimates vary with scope and method.`),
+            scope: L(`Kapsam: Nagasaki, bombalamadan 1945 yılı sonuna kadar ölenler (tahmin).`, `Scope: Nagasaki, deaths from the bombing through the end of 1945 (estimates).`),
+            accounts: [
+              { t: L(`Kitap: yaklaşık 80.000 kayıp.`, `Book: roughly 80,000 casualties.`), s: ['book'] },
+              { t: L(`Müze ve ikincil kaynak özetleri: 1945 sonu tahminleri 39.000 ile 80.000 arasında.`, `Museum and secondary-source summaries: end-of-1945 estimates between 39,000 and 80,000.`), s: ['ahf', 'hhNag'] }] } }
       ] },
     { id: 'k9', date: L(`Ağustos 1945`, `August 1945`), year: 1945.63, place: L(`Kyoto Üniversitesi`, `Kyoto University`),
       actors: [`Motoo Kimura`],
