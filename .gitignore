@@ -1,0 +1,22 @@
+node_modules/
+dist/
+release/
+out/
+*.log
+.DS_Store
+# signing material and private data must never be committed
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+signing/
+.env
+.env.*
+# Capacitor-generated native project (regenerated in CI, see mobile/README)
+mobile/android/
+mobile/www/
+# the source book and any extracted text stay outside version control
+*.pdf
+book/

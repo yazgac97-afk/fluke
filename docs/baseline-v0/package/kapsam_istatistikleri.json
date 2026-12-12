@@ -1,0 +1,331 @@
+{
+ "chapters": 13,
+ "cases": 107,
+ "hist": 99,
+ "byType": {
+  "historical": 85,
+  "natural": 14,
+  "thought": 6,
+  "fiction": 1,
+  "hypothetical": 1
+ },
+ "playable": 24,
+ "scenes": 63,
+ "edges": 85,
+ "branchPoints": 25,
+ "branches": 50,
+ "pending": 86,
+ "conflict": 5,
+ "checked": 7,
+ "sources": 30,
+ "srcSt": {
+  "book": 1,
+  "cited": 1,
+  "snippet": 20,
+  "read": 3,
+  "conflict": 4,
+  "unreadable": 1
+ },
+ "playableList": [
+  {
+   "t": "Kyoto, Kokura ve bir şehir ziyareti",
+   "ch": 1,
+   "n": 9,
+   "st": "Kaynaklar çelişiyor",
+   "d": "1926 – Ağustos 1945"
+  },
+  {
+   "t": "Bir av kazası, bir yanlış dönüş",
+   "ch": 5,
+   "n": 3,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "Kasım 1913 – Haziran 1914"
+  },
+  {
+   "t": "Purolara sarılı emir",
+   "ch": 9,
+   "n": 4,
+   "st": "Kaynaklar çelişiyor",
+   "d": "9–22 Eylül 1862"
+  },
+  {
+   "t": "Bir kaptan, bir burun, bir mektup",
+   "ch": 9,
+   "n": 4,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "1828 – 1859"
+  },
+  {
+   "t": "Dinlenmeyen uyarı",
+   "ch": 9,
+   "n": 2,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "1862 – Nisan 1865"
+  },
+  {
+   "t": "Kıtalar kayarken kim konuşuyordu?",
+   "ch": 9,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "1906 – 1967"
+  },
+  {
+   "t": "Üç basamaklık yuvarlama",
+   "ch": 2,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "II. Dünya Savaşı – 1960'lar"
+  },
+  {
+   "t": "On iki şişe, bir bulanık şişe",
+   "ch": 3,
+   "n": 3,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "1988 – 2008"
+  },
+  {
+   "t": "Bir akvaryumdaki mutasyon",
+   "ch": 3,
+   "n": 2,
+   "st": "Kaynaklar çelişiyor",
+   "d": "1995 – 2010'lar"
+  },
+  {
+   "t": "Parmakların arasından kayan paça",
+   "ch": 1,
+   "n": 2,
+   "st": "Yazarın saha görüşmesi",
+   "d": "Kitapta tarih verilmiyor"
+  },
+  {
+   "t": "Sürünün paradoksu",
+   "ch": 5,
+   "n": 2,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "1875"
+  },
+  {
+   "t": "Ağustosböcekleri susunca",
+   "ch": 7,
+   "n": 2,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "26 Aralık 2004"
+  },
+  {
+   "t": "Bir kravat, bir gömlek",
+   "ch": 10,
+   "n": 2,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "Eylül 2001"
+  },
+  {
+   "t": "Bir heyelandan bir isyana",
+   "ch": 8,
+   "n": 3,
+   "st": "Kaynaklar çelişiyor",
+   "d": "~8.000 yıl önce; 14 Nisan 1772"
+  },
+  {
+   "t": "Kuyruktaki beyaz tüyler",
+   "ch": 7,
+   "n": 2,
+   "st": "Dış kaynakla kontrol edildi",
+   "d": "Ağustos 1996 – 1998"
+  },
+  {
+   "t": "Bir öğrencinin rastlantıları",
+   "ch": 1,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "1920'ler – 1945"
+  },
+  {
+   "t": "Zorunlu deney",
+   "ch": 3,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "Şubat 2014"
+  },
+  {
+   "t": "Akortsuz piyano",
+   "ch": 3,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "Ocak 1975"
+  },
+  {
+   "t": "Yeşile boyanmış risk haritası",
+   "ch": 11,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "2010 – 2011"
+  },
+  {
+   "t": "Serçeler gidince",
+   "ch": 5,
+   "n": 2,
+   "st": "Kaynaklar çelişiyor",
+   "d": "1958 – 1961"
+  },
+  {
+   "t": "Bir iç denizin kıyısından bir seçime",
+   "ch": 8,
+   "n": 3,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "Kretase – 2020"
+  },
+  {
+   "t": "Denizdeki top",
+   "ch": 2,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "Yaz 2022"
+  },
+  {
+   "t": "Bir kapıya çakılan tezler",
+   "ch": 5,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "1517"
+  },
+  {
+   "t": "Otuz bir kurt",
+   "ch": 5,
+   "n": 2,
+   "st": "Kaynak kontrolü bekliyor",
+   "d": "1995 – bugün"
+  }
+ ],
+ "byChapter": [
+  {
+   "n": 1,
+   "t": "Giriş",
+   "pdf": [
+    5,
+    20
+   ],
+   "cases": 6,
+   "pl": 3
+  },
+  {
+   "n": 2,
+   "t": "Herhangi bir şeyi değiştirmek her şeyi değiştirir",
+   "pdf": [
+    21,
+    38
+   ],
+   "cases": 6,
+   "pl": 2
+  },
+  {
+   "n": 3,
+   "t": "Her şey bir sebeple olmaz",
+   "pdf": [
+    39,
+    60
+   ],
+   "cases": 16,
+   "pl": 4
+  },
+  {
+   "n": 4,
+   "t": "Beynimiz gerçeği neden çarpıtır",
+   "pdf": [
+    61,
+    73
+   ],
+   "cases": 7,
+   "pl": 0
+  },
+  {
+   "n": 5,
+   "t": "İnsan sürüsü",
+   "pdf": [
+    74,
+    95
+   ],
+   "cases": 12,
+   "pl": 5
+  },
+  {
+   "n": 6,
+   "t": "Herakleitos kuralı",
+   "pdf": [
+    96,
+    117
+   ],
+   "cases": 10,
+   "pl": 0
+  },
+  {
+   "n": 7,
+   "t": "Hikâye anlatan hayvan",
+   "pdf": [
+    118,
+    129
+   ],
+   "cases": 6,
+   "pl": 2
+  },
+  {
+   "n": 8,
+   "t": "Yeryüzü piyangosu",
+   "pdf": [
+    130,
+    144
+   ],
+   "cases": 9,
+   "pl": 2
+  },
+  {
+   "n": 9,
+   "t": "Herkes bir kelebek",
+   "pdf": [
+    145,
+    163
+   ],
+   "cases": 11,
+   "pl": 4
+  },
+  {
+   "n": 10,
+   "t": "Saatler ve takvimler",
+   "pdf": [
+    164,
+    175
+   ],
+   "cases": 8,
+   "pl": 1
+  },
+  {
+   "n": 11,
+   "t": "İmparatorun yeni denklemleri",
+   "pdf": [
+    176,
+    196
+   ],
+   "cases": 7,
+   "pl": 1
+  },
+  {
+   "n": 12,
+   "t": "Başka türlü olabilir miydi?",
+   "pdf": [
+    197,
+    221
+   ],
+   "cases": 4,
+   "pl": 0
+  },
+  {
+   "n": 13,
+   "t": "Yaptığımız her şey neden önemli",
+   "pdf": [
+    222,
+    237
+   ],
+   "cases": 5,
+   "pl": 0
+  }
+ ]
+}
