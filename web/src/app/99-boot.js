@@ -1,6 +1,7 @@
 /* ---------- boot: load the durable store, restore the last view paused, then render ---------- */
 async function boot() {
   await Store.init();
+  const restored = Store.get('resume', null) != null;
   initState();
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
@@ -24,7 +25,7 @@ async function boot() {
   document.documentElement.classList.add('ready');
   /* a one-line self-check that the Windows and Android smoke tests read */
   const sc = curScene();
-  console.log('FLUKE_SELFTEST ' + JSON.stringify({ ok: !!$('.app'), version: APP_VERSION, platform: Platform.kind, cases: CASES.length, view: state.view, caseId: state.caseId, scene: sc ? sc.id : null, playing: state.playing, notes: state.notes.length, lang: state.lang, theme: state.theme }));
+  console.log('FLUKE_SELFTEST ' + JSON.stringify({ ok: !!$('.app'), version: APP_VERSION, platform: Platform.kind, cases: CASES.length, restored, view: state.view, caseId: state.caseId, scene: sc ? sc.id : null, playing: state.playing, notes: state.notes.length, lang: state.lang, theme: state.theme }));
   window.__atlas = { state, CASES, SOURCES, coverage, render, fold, toyModel, parseImport, searchResults, Store, Platform, handleBack, goScene, outboundPayload, inventoryReasons };
 }
 boot();

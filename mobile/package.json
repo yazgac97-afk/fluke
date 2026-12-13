@@ -1,0 +1,23 @@
+{
+  "name": "fluke-atlas-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fluke Atlas Android app (Capacitor wrapper around the shared web bundle)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "copy-www": "node scripts/copy-www.mjs",
+    "android:create": "npx cap add android && node scripts/patch-android.mjs && npx cap sync android",
+    "android:sync": "node scripts/copy-www.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/browser": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "fluke-atlas-desktop",
+  "productName": "Fluke Atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fluke Atlas — an interactive atlas of contingency, evidence and historical interpretation",
+  "author": { "name": "Eray Yazgaç" },
+  "license": "UNLICENSED",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare-app": "node ../scripts/build-web.mjs && node scripts/copy-app.cjs",
+    "start": "npm run prepare-app && electron .",
+    "dist:win": "npm run prepare-app && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.yazgac97afk.flukeatlas",
+    "productName": "Fluke Atlas",
+    "copyright": "© 2026 Eray Yazgaç",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "preload.cjs", "app/**", "package.json"],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Fluke Atlas",
+      "artifactName": "Fluke-Atlas-v${version}-Windows-x64-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Fluke-Atlas-v${version}-Windows-x64-Portable.${ext}"
+    }
+  }
+}

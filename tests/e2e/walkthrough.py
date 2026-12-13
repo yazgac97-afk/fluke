@@ -240,7 +240,24 @@ def main():
         check('10.5 server error offers retry and local fallback', r.locator('[data-action=chat-retry]').count() == 1 and r.locator('[data-action=chat-local]').count() == 1)
         sent = json.loads(hits[0])
         check('10.6 payload excludes book text, unselected notes and practice', 'notes' not in sent['context'] and 'practice' not in sent['context'] and 'bookText' in sent['excluded'])
-        rc.close(); b.close()
+        rc.close()
+        # 10.7 real HTTP round trip through the server boundary (mock mode, no provider key anywhere)
+        import subprocess, socket
+        srv = subprocess.Popen(['node', str(ROOT / 'server' / 'atlas-assistant-server.mjs'), '--mock'], env={**os.environ, 'PORT': '8799'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(50):
+                try: socket.create_connection(('127.0.0.1', 8799), 0.2).close(); break
+                except OSError: time.sleep(0.1)
+            mc = b.new_context(); m = fresh(mc); skip_tour(m)
+            m.evaluate('() => { const s = __atlas.state; s.remote = { url: "http://127.0.0.1:8799/api/assistant", enabled: true, practice: false }; s.drafts["chat-prov"] = "remote"; s.rightTab = "assistant"; __atlas.render(); }')
+            m.fill('textarea[data-draft=chat]', 'Ne oldu?'); m.click('[data-action=send]'); m.click('[data-action=remote-approve]'); m.wait_for_selector('.msg.bot.ai', timeout=15000)
+            check('10.7 mock server round trip through the server boundary', '[mock]' in m.locator('.msg.bot.ai').inner_text())
+            m.fill('textarea[data-draft=chat]', 'error'); m.click('[data-action=send]'); m.click('[data-action=remote-approve]'); m.wait_for_selector('.msg.err', timeout=15000)
+            check('10.8 mock server error is reported, local use continues', m.locator('[data-action=chat-local]').count() == 1)
+            mc.close()
+        finally:
+            srv.terminate()
+        b.close()
 
     fails = [x for x in RESULTS if not x['pass']]
     out = ROOT / 'dist' / 'e2e-report.json'; out.parent.mkdir(exist_ok=True)

@@ -106,7 +106,7 @@ const byType = {}; CASES.forEach(c => { byType[c.type] = (byType[c.type] || 0) +
 const srcStatus = {}; Object.values(SOURCES).forEach(s => { srcStatus[s.status] = (srcStatus[s.status] || 0) + 1; });
 const cov = {
   chapters: CHAPTERS.filter(c => c.scanned).length, records: CASES.length, byType, historicalEvents: hist.length,
-  playable: playable.length, scenes: playable.reduce((n, c) => n + c.scenes.length, 0),
+  playable: playable.length, playableHistorical: hist.filter(c => c.scenes && c.scenes.length >= 2).length, scenes: playable.reduce((n, c) => n + c.scenes.length, 0),
   causalLinks: CASES.reduce((n, c) => n + (c.causes ? c.causes.edges.length : 0), 0),
   branchPoints: CASES.reduce((n, c) => n + (c.branchPoints || []).length, 0), branches: CASES.reduce((n, c) => n + (c.branchPoints || []).reduce((m, b) => m + b.branches.length, 0), 0),
   sources: Object.keys(SOURCES).length, sourceReview: srcStatus,

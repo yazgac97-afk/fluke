@@ -99,7 +99,8 @@ const Platform = {
   },
   setChrome(theme, colors) {
     if (NATIVE && NATIVE.setTheme) NATIVE.setTheme({ theme, background: colors.bg });
-    const sb = capPlugin('StatusBar'); if (sb) { try { sb.setStyle({ style: theme === 'light' ? 'LIGHT' : 'DARK' }); sb.setBackgroundColor && sb.setBackgroundColor({ color: colors.bar }); } catch (e) { } }
+    /* Android: SystemBars (Capacitor core) sets light/dark system-bar content to match the theme */
+    const bars = capPlugin('SystemBars'); if (bars) { try { bars.setStyle({ style: theme === 'light' ? 'LIGHT' : 'DARK' }); } catch (e) { } }
   },
   pushBack() { if (this.kind === 'web') { try { history.pushState({ fa: 1 }, ''); } catch (e) { } } },
   onBack(fn) {

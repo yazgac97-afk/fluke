@@ -1,0 +1,47 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    name: content, unit and browser regression
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '24.x' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.13' }
+      - run: node scripts/validate-content.mjs
+      - run: node scripts/build-web.mjs
+      - run: node --test "tests/unit/*.test.mjs"
+      - run: pip install -r tests/requirements.txt && python -m playwright install --with-deps chromium
+      - run: python tests/e2e/walkthrough.py | tee e2e.txt; exit ${PIPESTATUS[0]}
+      - if: failure()
+        run: grep '^FAIL' e2e.txt | head -20 | sed 's/^/::error title=e2e::/' || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: web-ci, path: 'dist/', retention-days: 7 }
+  android-build:
+    name: android build (unsigned, no secrets)
+    runs-on: ubuntu-24.04
+    needs: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '24.x' }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '21' }
+      - run: node scripts/build-web.mjs
+      - working-directory: mobile
+        run: npm ci && node scripts/copy-www.mjs && npx cap add android && node scripts/patch-android.mjs && npx cap sync android
+      - working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleRelease 2>&1 | tee ../gradle.txt; exit ${PIPESTATUS[0]}
+      - if: failure()
+        run: grep -E 'error|FAILED|What went wrong' -A3 mobile/gradle.txt | head -40 | sed 's/^/::error title=gradle::/' || true

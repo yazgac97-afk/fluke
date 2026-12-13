@@ -1,0 +1,18 @@
+{
+  "appId": "io.github.yazgac97afk.flukeatlas",
+  "appName": "Fluke Atlas",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#101419"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
+  },
+  "loggingBehavior": "production"
+}
