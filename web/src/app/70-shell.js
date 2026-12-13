@@ -276,7 +276,6 @@ function ctxBarHTML() {
   const items = [];
   if (catalogMode() === 'drawer') items.push(`<button class="btn small" data-action="drawer" data-v="catalog">☰ ${esc(t('catalog'))}</button>`);
   if (inspectorMode() === 'drawer') { if (state.view === 'atlas' && !state.coverageFull) items.push(`<button class="btn small" data-action="insp-open" data-v="source">◉ ${esc(t('sourceCard'))}</button>`); items.push(`<button class="btn small" data-action="insp-open" data-v="assistant">◆ ${esc(t('assistant'))}</button>`); }
-  if (state.view === 'practice') items.push(`<button class="btn small" data-action="drawer" data-v="journal">▤ ${esc(t('pJournal'))}</button>`);
   return items.length ? `<nav class="ctxbar" aria-label="${esc(t('panels'))}">${items.join('')}</nav>` : '';
 }
 function bottomBarHTML() {
