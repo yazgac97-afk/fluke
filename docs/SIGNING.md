@@ -10,8 +10,10 @@ Never commit certificates.
 
 ## Android release key
 - Application ID: `io.github.yazgac97afk.flukeatlas` — permanent once released.
-- Key: RSA 4096, PKCS12, alias `fluke-atlas`, valid until 2056.
-  SHA-256 certificate fingerprint `ED:68:12:23:9A:57:03:69:2C:C0:4A:4D:7E:E9:86:FB:7E:CB:D0:84:44:49:AF:EE:B7:FE:F3:64:F9:D9:03:6C`.
+- Key: RSA 4096, PKCS12, alias `fluke-atlas`, valid until 2057 (generated 16 Dec 2026).
+  SHA-256 certificate fingerprint `04:C2:7B:60:DD:FB:57:64:E5:58:EB:69:D4:89:17:58:15:2C:B7:9E:4D:DB:94:A3:05:2C:30:AF:AC:DE:B1:2C`.
+- The first key generated during development (fingerprint `ED:68:…:03:6C`) was lost before any release was published;
+  no APK signed with it was ever released, so it was replaced by the key above before v0.1.0.
 - Every future APK must be signed with this same key, or Android will refuse to update installed copies in place.
 
 ### Custody
