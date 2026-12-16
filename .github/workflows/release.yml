@@ -1,9 +1,11 @@
 name: release
 # A version tag builds every release asset from that exact commit, runs the gates and creates a DRAFT release.
 # The draft is published only after its assets are verified (draft-to-published flow; see docs/RELEASING.md).
+# Tags cannot be pushed from every environment; a manual run (workflow_dispatch) on main releases v<package.json version>.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -14,6 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -23,7 +26,13 @@ jobs:
       - id: v
         run: |
           V=$(node -p "require('./package.json').version")
-          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "::error title=version::tag ${GITHUB_REF_NAME} does not match package.json $V"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            [ "$GITHUB_REF_NAME" = "main" ] || { echo "::error title=version::manual releases run on main only"; exit 1; }
+            TAG="v$V"
+          else
+            TAG="$GITHUB_REF_NAME"; [ "v$V" = "$TAG" ] || { echo "::error title=version::tag $TAG does not match package.json $V"; exit 1; }
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           [ "$(node -p "require('./desktop/package.json').version")" = "$V" ] || { echo "::error title=version::desktop/package.json is not $V"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - run: node scripts/validate-content.mjs
@@ -101,14 +110,27 @@ jobs:
       - if: failure()
         run: grep -E 'error|FAILED|What went wrong' -A3 mobile/gradle.txt | head -40 | sed 's/^/::error title=gradle::/' || true
       - name: verify package
+        env:
+          RELEASE_CERT_SHA256: 04c27b60ddfb5764e558eb69d4891758152cb79e4ddb94a3052c30afacdeb12c
         run: |
           rm -f "$RUNNER_TEMP/release.p12"
           V='${{ needs.web.outputs.version }}'; BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           mkdir -p out; APK=$(ls mobile/android/app/build/outputs/apk/release/*.apk | head -1)
+          # A release APK signed outside CI with the release key (docs/SIGNING.md) is committed under release/android/.
+          # When present for this version it is the released file: its hash, certificate, id and version are checked here,
+          # and the emulator test installs exactly this file.
+          PRE="release/android/Fluke-Atlas-v$V-Android.apk"
+          if [ "$signed" = "0" ] && [ -f "$PRE" ]; then
+            (cd release/android && sha256sum -c "Fluke-Atlas-v$V-Android.apk.sha256")
+            "$BT/apksigner" verify --verbose --print-certs "$PRE" | tee out/apksigner.txt
+            grep -qi "Signer #1 certificate SHA-256 digest: ${RELEASE_CERT_SHA256}" out/apksigner.txt || { echo "::error title=apk::committed APK is not signed with the release key"; exit 1; }
+            APK="$PRE"; signed=2
+          fi
           "$BT/aapt2" dump badging "$APK" | head -3 | tee out/badging.txt
           grep -q "package: name='io.github.yazgac97afk.flukeatlas'" out/badging.txt || { echo "::error title=apk::wrong application id"; exit 1; }
           grep -q "versionName='$V'" out/badging.txt || { echo "::error title=apk::versionName is not $V"; exit 1; }
           if [ "$signed" = "1" ]; then "$BT/apksigner" verify --verbose --print-certs "$APK" | tee out/apksigner.txt; cp "$APK" "out/Fluke-Atlas-v$V-Android.apk";
+          elif [ "$signed" = "2" ]; then cp "$APK" "out/Fluke-Atlas-v$V-Android.apk"; mkdir -p test && cp "$APK" test/emulator-test.apk; exit 0;
           else cp "$APK" "out/Fluke-Atlas-v$V-Android-unsigned.apk"; fi
           # a test-only copy signed with a throwaway key so the emulator can install it; never released
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.p12" -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 2 -dname CN=ci-test >/dev/null 2>&1
@@ -154,6 +176,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.web.outputs.version }}
+          TAG: ${{ needs.web.outputs.tag }}
         run: |
           mkdir -p assets
           cp artifacts/windows/Fluke-Atlas-v$V-Windows-x64-Setup.exe artifacts/windows/Fluke-Atlas-v$V-Windows-x64-Portable.exe assets/
@@ -161,6 +184,10 @@ jobs:
           cp artifacts/android/Fluke-Atlas-v$V-Android*.apk assets/
           (cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           node scripts/release-notes.mjs artifacts > notes.md
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && { echo "::error title=release::$GITHUB_REF_NAME already exists; published binaries are never replaced"; exit 1; }
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Fluke Atlas $GITHUB_REF_NAME" --notes-file notes.md assets/*
-          echo "::notice title=draft::draft release $GITHUB_REF_NAME created with $(ls assets | wc -l) assets"
+          if gh release view "$TAG" --json isDraft -q .isDraft >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ]; then gh release delete "$TAG" --yes; echo "::notice title=draft::replaced an unpublished draft $TAG";
+            else echo "::error title=release::$TAG is already published; published binaries are never replaced"; exit 1; fi
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then TGT="--target $GITHUB_SHA"; else TGT="--verify-tag"; fi
+          gh release create "$TAG" --draft $TGT --title "Fluke Atlas $TAG" --notes-file notes.md assets/*
+          echo "::notice title=draft::draft release $TAG created with $(ls assets | wc -l) assets"

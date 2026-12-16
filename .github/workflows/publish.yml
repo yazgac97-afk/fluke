@@ -1,0 +1,28 @@
+name: publish
+# Publishes a verified draft release (draft-to-published flow, docs/RELEASING.md). Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Draft release tag to publish (e.g. v0.1.0)'
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: verify draft and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          V="${TAG#v}"
+          [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ] || { echo "::error title=publish::$TAG is not a draft"; exit 1; }
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"' | tee assets.txt
+          for f in "Fluke-Atlas-v$V-Windows-x64-Setup.exe" "Fluke-Atlas-v$V-Windows-x64-Portable.exe" "Fluke-Atlas-v$V-Android.apk" "Fluke-Atlas-v$V-Offline-HTML.zip" SHA256SUMS.txt; do
+            grep -qE "^$f [1-9][0-9]*$" assets.txt || { echo "::error title=publish::missing or empty asset $f"; exit 1; }
+          done
+          gh release edit "$TAG" --draft=false --latest
+          echo "::notice title=publish::$TAG published"
