@@ -11,8 +11,8 @@ adb install "$APK" | tee -a "$OUT/log.txt" || { echo "::error title=emulator::in
 adb shell svc wifi disable; adb shell svc data disable; adb shell cmd connectivity airplane-mode enable 2>/dev/null || true
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity" | tee -a "$OUT/log.txt"
-sleep 25
-adb logcat -d > "$OUT/logcat-first.txt"
+# the emulator's adb link can drop briefly after networking is switched off: wait and retry until the self-test line appears
+for i in $(seq 1 18); do sleep 5; adb wait-for-device; adb logcat -d > "$OUT/logcat-first.txt" 2>/dev/null; grep -q 'FLUKE_SELFTEST {' "$OUT/logcat-first.txt" && break; done
 B1=$(grep -o 'FLUKE_SELFTEST {.*}' "$OUT/logcat-first.txt" | head -1)
 note "first launch (offline): $B1"
 echo "$B1" | grep -q '"ok":true' && echo "$B1" | grep -q '"platform":"android"' && echo "$B1" | grep -q '"caseId":"kyoto-kokura-1945"' && echo "$B1" | grep -q '"playing":false' && echo "$B1" | grep -q '"lang":"tr"' || { echo "::error title=emulator first launch::$B1"; fail=1; }
@@ -23,8 +23,8 @@ TOP=$(adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topR
 echo "$TOP" | grep -q "$PKG" || { echo "::error title=emulator resume::$TOP"; fail=1; }
 adb shell am force-stop "$PKG"
 adb install -r "$APK" | tee -a "$OUT/log.txt" || { echo "::error title=emulator::reinstall failed"; fail=1; }
-adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; sleep 20
-adb logcat -d > "$OUT/logcat-second.txt"
+adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+for i in $(seq 1 18); do sleep 5; adb wait-for-device; adb logcat -d > "$OUT/logcat-second.txt" 2>/dev/null; grep -q 'FLUKE_SELFTEST {' "$OUT/logcat-second.txt" && break; done
 B2=$(grep -o 'FLUKE_SELFTEST {.*}' "$OUT/logcat-second.txt" | head -1)
 note "after in-place reinstall: $B2"
 echo "$B2" | grep -q '"restored":true' || { echo "::error title=emulator data after reinstall::$B2"; fail=1; }
