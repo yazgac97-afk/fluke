@@ -48,7 +48,7 @@ console.log(`## Fluke Atlas v${v}
 ${winRow('unpacked', 'Windows, paketlenmiş uygulama (CI Windows runner)')}
 ${winRow('installed', 'Windows, sessiz kurulum sonrası açılış')}
 ${winRow('portable', 'Windows, Portable exe açılışı')}
-| Android APK | ${signedApk ? 'Sürüm anahtarıyla imzalı; sertifika parmak izi CI'da doğrulandı.' : 'CI çıktısı imzasız; yayın öncesi sürüm anahtarıyla imzalanır ve doğrulanır (aşağıdaki not).'} ${(badging.match(/versionCode='(\d+)'/) || [])[1] ? `versionCode ${(badging.match(/versionCode='(\d+)'/) || [])[1]}, versionName ${(badging.match(/versionName='([^']+)'/) || [])[1]}` : ''} |
+| Android APK | ${signedApk ? 'Sürüm anahtarıyla imzalı; sertifika parmak izi CI’da doğrulandı.' : 'CI çıktısı imzasız; yayın öncesi sürüm anahtarıyla imzalanır ve doğrulanır (aşağıdaki not).'} ${(badging.match(/versionCode='(\d+)'/) || [])[1] ? `versionCode ${(badging.match(/versionCode='(\d+)'/) || [])[1]}, versionName ${(badging.match(/versionName='([^']+)'/) || [])[1]}` : ''} |
 | Android **emülatör** (API 35, x86_64) | ${ok(emuOk)} ağ kapalıyken ilk açılış, arka plana alıp geri dönme, veri korunarak yerinde yeniden kurulum |
 | Tarayıcı regresyonu | ${e2e ? `${ok(e2e.passed === e2e.total)} ${e2e.passed}/${e2e.total} kontrol` : 'rapor yok'} (Chromium; 360–1440 px genişlikler) |
 | İçerik doğrulaması | ${cov ? `✅ ${cov.records} kayıt, ${cov.playable} oynatılabilir, ${cov.scenes} sahne, ${cov.causalLinks} bağlantı, ${cov.branches} dal, ${cov.sources} kaynak` : 'rapor yok'} |
