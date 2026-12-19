@@ -46,14 +46,15 @@ function ctxActionKey() {
   if (state.view === 'atlas') { if (state.coverageFull || !isPlayable(cur())) return null; if (state.rightTab === 'source' && state.inspectorFocus === 'sources') return 'sources'; return state.stageTab === 'causes' ? 'causes' : state.stageTab === 'alt' ? 'alt' : (state.hlClaim != null ? 'sources' : 'scene'); }
   return state.view === 'notes' ? 'notes' : state.view === 'concepts' ? 'concepts' : state.view === 'practice' ? 'practice' : null;
 }
+function curProv() { const d = state.drafts['chat-prov']; if (d === 'claude' && claudeReady()) return 'claude'; if (d === 'remote' && remoteReady()) return 'remote'; if (d === 'local') return 'local'; return claudeReady() ? 'claude' : 'local'; }
 function remoteReady() { const r = state.remote || {}; return !!(r.enabled && /^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(r.url || '')) && (state.view !== 'practice' || !!r.practice); }
 function assistantHTML() {
   const store = chatStore(); const items = ctxItems(); const tr = TR();
-  const ak = ctxActionKey(); const prov = state.drafts['chat-prov'] === 'remote' && remoteReady() ? 'remote' : 'local';
-  const msgs = store.msgs.length ? store.msgs : [{ role: 'bot', segs: [{ text: state.view === 'practice' ? t('pchatIntro') : t('demoIntro') }] }];
-  const status = prov === 'remote' ? `<span class="pstat remote"><span aria-hidden="true">◆</span> ${esc(t('provRemote', (state.remote.url || '').replace(/^https?:\/\//, '').split('/')[0]))}</span>` : `<span class="pstat local"><span aria-hidden="true">●</span> ${esc(t('provLocal'))}</span>`;
+  const ak = ctxActionKey(); const prov = curProv();
+  const msgs = store.msgs.length ? store.msgs : [{ role: 'bot', segs: [{ text: state.view === 'practice' ? t('pchatIntro') : prov === 'claude' ? t('aiIntro') : t('demoIntro') }] }];
+  const status = prov === 'claude' ? `<span class="pstat remote"><span aria-hidden="true">✦</span> ${esc(t('provClaude'))}</span>` : prov === 'remote' ? `<span class="pstat remote"><span aria-hidden="true">◆</span> ${esc(t('provRemote', (state.remote.url || '').replace(/^https?:\/\//, '').split('/')[0]))}</span>` : `<span class="pstat local"><span aria-hidden="true">●</span> ${esc(t('provLocal'))}</span>`;
   const seg = s => `<div class="seg-line">${s.tag ? tagBadge(s.tag, true) + ' ' : ''}<span class="usertext">${esc(s.text)}</span>${s.ref ? ` <span class="small muted">(${esc(s.ref)})</span>` : ''}${s.go ? ` <button class="linkbtn small" data-action="chat-go" data-go='${esc(JSON.stringify(s.go))}'>${esc(s.go.label)} →</button>` : ''}</div>`;
-  const msgHTML = m => m.role === 'user' ? `<div class="msg user"><span class="usertext">${esc(m.text)}</span></div>`
+  const msgHTML = m => m.ai ? aiMsgHTML(m) : m.role === 'user' ? `<div class="msg user"><span class="usertext">${esc(m.text)}</span></div>`
     : `<div class="msg bot ${m.remote ? 'ai' : ''}">${m.remote ? `<div class="small ai-head"><span aria-hidden="true">◆</span> ${esc(t('aiRemoteLabel'))}</div>` : ''}${m.segs.map(seg).join('')}${m.action ? `<div class="row mt8"><button class="btn small" data-action="${m.action.act}">${esc(m.action.label)}</button></div>` : ''}</div>`;
   const err = store === state.chat && state.chat.error ? `<div class="msg err" role="alert"><strong>${esc(t('remoteErr_' + state.chat.error.kind))}</strong><div class="row mt8"><button class="btn small primary" data-action="chat-retry">${esc(t('retry'))}</button><button class="btn small" data-action="chat-local">${esc(t('useLocal'))}</button></div></div>` : '';
   const busy = store === state.chat && state.chat.busy ? `<div class="msg bot busy" role="status"><span class="spin" aria-hidden="true"></span> ${esc(t('remoteBusy'))} <button class="btn small" data-action="chat-cancel">${esc(t('cancel'))}</button></div>` : '';
@@ -62,10 +63,10 @@ function assistantHTML() {
     <div class="ctx-chips" aria-label="${esc(t('ctxTitle'))}"><span class="small muted">${esc(t('ctxTitle'))}:</span>${items.length ? items.map(i => `<span class="chip ck-${i.kind}"><span title="${esc(i.label)}">${esc(i.label)}</span><button data-action="ctx-off" data-key="${esc(i.key)}" aria-label="${esc(t('remove') + ': ' + i.label)}">✕</button></span>`).join('') : `<span class="small muted">${esc(t('ctxNone'))}</span>`}${Object.keys(state.chat.off).length ? `<button class="btn small" data-action="ctx-reset">↺ ${esc(t('ctxRestore'))}</button>` : ''}</div>
     <div class="msgs" aria-live="polite">${msgs.map(msgHTML).join('')}${busy}${err}</div>
     <div class="composer">
-      <div class="row small"><span class="muted">${esc(t('provider'))}:</span><div class="seg" role="group" aria-label="${esc(t('provider'))}"><button class="btn small" data-action="chat-prov" data-v="local" aria-pressed="${prov === 'local'}">${esc(t('p_local'))}</button><button class="btn small" data-action="chat-prov" data-v="remote" aria-pressed="${prov === 'remote'}" ${remoteReady() ? '' : 'disabled'} title="${esc(remoteReady() ? '' : t('remoteNotSet'))}">${esc(t('p_remote'))}</button></div>${remoteReady() ? '' : `<button class="linkbtn small" data-action="settings-open" data-v="assistant">${esc(t('remoteSetup'))}</button>`}</div>
-      ${prov === 'remote' ? `<details class="small"><summary>${esc(t('outboundLive'))}</summary><pre class="outbound live">${esc(JSON.stringify(outboundPayload(state.drafts[state.view === 'practice' ? 'pchat' : 'chat'] || ''), null, 2))}</pre></details>` : ''}
+      <div class="row small"><span class="muted">${esc(t('provider'))}:</span><div class="seg" role="group" aria-label="${esc(t('provider'))}"><button class="btn small" data-action="chat-prov" data-v="claude" aria-pressed="${prov === 'claude'}" ${claudeReady() ? '' : 'disabled'} title="${esc(claudeReady() ? '' : t('aiNotSet'))}">Claude</button><button class="btn small" data-action="chat-prov" data-v="local" aria-pressed="${prov === 'local'}">${esc(t('p_local'))}</button><button class="btn small" data-action="chat-prov" data-v="remote" aria-pressed="${prov === 'remote'}" ${remoteReady() ? '' : 'disabled'} title="${esc(remoteReady() ? '' : t('remoteNotSet'))}">${esc(t('p_remote'))}</button></div>${claudeReady() ? '' : `<button class="linkbtn small" data-action="settings-open" data-v="assistant">${esc(t('aiSetup'))}</button>`}</div>
+      ${prov === 'claude' ? `<details class="small"><summary>${esc(t('aiOutbound'))}</summary><pre class="outbound live">${esc(JSON.stringify(aiContext(state.drafts[state.view === 'practice' ? 'pchat' : 'chat'] || ''), null, 2))}</pre></details>` : ''}${prov === 'remote' ? `<details class="small"><summary>${esc(t('outboundLive'))}</summary><pre class="outbound live">${esc(JSON.stringify(outboundPayload(state.drafts[state.view === 'practice' ? 'pchat' : 'chat'] || ''), null, 2))}</pre></details>` : ''}
       <textarea data-draft="${state.view === 'practice' ? 'pchat' : 'chat'}" data-fk="chatbox" placeholder="${esc(t('chatPh'))}" aria-label="${esc(t('chatPh'))}">${esc(state.drafts[state.view === 'practice' ? 'pchat' : 'chat'] || '')}</textarea>
-      <div class="row"><button class="btn primary" data-action="send" ${state.chat.busy ? 'disabled' : ''}>${esc(prov === 'remote' ? t('sendPreview') : t('send'))}</button><span class="small muted grow">${esc(prov === 'local' ? t('localNote') : t('remoteNote'))}</span></div></div></div>`;
+      <div class="row"><button class="btn primary" data-action="send" ${state.chat.busy || store.aiBusy ? 'disabled' : ''}>${esc(prov === 'remote' ? t('sendPreview') : t('send'))}</button>${store.msgs.length ? `<button class="btn small" data-action="ai-clear" ${store.aiBusy ? 'disabled' : ''}>${esc(t('aiClear'))}</button>` : ''}<span class="small muted grow">${esc(prov === 'claude' ? t('aiNote') : prov === 'local' ? t('localNote') : t('remoteNote'))}</span></div></div></div>`;
 }
 
 /* ---------- context actions answered locally from structured content ---------- */
@@ -242,7 +243,8 @@ function pushBot(r) { const st = chatStore(); st.msgs.push({ role: 'bot', ...r }
 function sendChat(q) {
   q = (q || '').trim(); if (!q) return;
   const dk = state.view === 'practice' ? 'pchat' : 'chat';
-  const prov = state.drafts['chat-prov'] === 'remote' && remoteReady() ? 'remote' : 'local';
+  const prov = curProv();
+  if (prov === 'claude') { sendClaude(q, dk); return; }
   if (prov === 'remote') { state.chat.pending = { q, payload: outboundPayload(q), dest: state.remote.url, dk }; openDialog('remote'); return; }
   chatStore().msgs.push({ role: 'user', text: q });
   LocalProvider.send(q).then(r => { pushBot(r); delete state.drafts[dk]; saveDraftsSoon(); render(); scrollChat(); });

@@ -9,7 +9,7 @@ const os = require('node:os');
 
 const SELFTEST = (process.argv.find(a => a.startsWith('--self-test=')) || '').slice(12);
 if (SELFTEST) app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'fluke-selftest-')));
-const STORE_KEYS = new Set(['prefs', 'resume', 'drafts', 'notes', 'exps', 'journal', 'pseed', 'remote']);
+const STORE_KEYS = new Set(['prefs', 'resume', 'drafts', 'notes', 'exps', 'journal', 'pseed', 'remote', 'ai']);
 const MAX_JSON = 50 * 1024 * 1024, MAX_IMPORT = 20 * 1024 * 1024;
 const BG = { dark: '#101419', light: '#EDF2F5', contrast: '#000000', 'contrast-light': '#FFFFFF' };
 const dataDir = () => path.join(app.getPath('userData'), 'data');

@@ -13,8 +13,9 @@ test('offline bundle exists and is self-contained', { skip: !html && 'run npm ru
   assert.ok(html.includes(`const __FA_VERSION__ = '${pkg.version}'`));
 });
 test('no credentials or provider keys in the client', { skip: !html }, () => {
-  assert.ok(!/sk-ant-[A-Za-z0-9]/.test(html)); assert.ok(!/sk-[A-Za-z0-9]{20,}/.test(html));
-  assert.ok(!/x-api-key/i.test(html)); assert.ok(!/ANTHROPIC_API_KEY|OPENAI_API_KEY/.test(html));
+  /* the Claude provider takes the user's own key at runtime (stored on the device only); no key is ever built in */
+  assert.ok(!/sk-ant-[A-Za-z0-9_-]{16,}/.test(html)); assert.ok(!/sk-[A-Za-z0-9]{20,}/.test(html));
+  assert.ok(!/ANTHROPIC_API_KEY|OPENAI_API_KEY/.test(html));
 });
 test('the book is not embedded', { skip: !html }, () => {
   assert.ok(html.length < 2_500_000, 'bundle stays small');

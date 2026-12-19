@@ -213,3 +213,27 @@ Object.assign(UI.en, {
   keyHelp: 'Keys: Ctrl K search · Space play/pause · ← → scene · Home restart · Esc close a dialog',
   demoIntro: 'This is the local assistant: answers come from the selected case, scene, claim and source records; no internet or API key needed. Start with the context button above.'
 });
+
+/* ===== Claude assistant (own API key) ===== */
+Object.assign(UI.tr, {
+  provClaude: 'Claude · kendi API anahtarınla', aiNotSet: 'Önce Ayarlar → Atlas Asistanı bölümüne API anahtarını gir', aiSetup: 'Claude\'u bağla (API anahtarı)', aiOutbound: 'Claude\'a gidecek bağlam',
+  aiClear: 'Sohbeti temizle', aiNote: 'Soru, bu sohbet ve bağlamdaki öğeler Anthropic\'e gider. Ctrl+Enter ile gönder.', aiLabel: m => `Claude · ${m}`, aiStop: 'Durdur',
+  aiIntro: 'Merhaba! Açık vakayı, sahneleri, kaynakları, nedensel bağlantıları ya da "… olsaydı?" sorularını benimle konuşabilirsin. Kitaptaki diğer vakaları da sorabilirsin. Neyi merak ediyorsun?',
+  aiExplain: 'Asistan, kendi Anthropic hesabının API anahtarıyla Claude\'a bağlanır (kullandıkça Anthropic tarafından ücretlendirilir). Anahtarı console.anthropic.com → API Keys bölümünden oluşturup buraya yapıştır.',
+  aiKeyLbl: 'Anthropic API anahtarı', aiShow: 'Göster', aiModelLbl: 'Model', aiTestSave: 'Anahtarı dene ve kaydet', aiDel: 'Anahtarı sil', aiReady: 'Anahtar kayıtlı, Claude hazır.',
+  aiKeyPrivacy: 'Anahtar yalnızca bu cihazda saklanır; dışa aktarma, aktarım dosyası ve notlara girmez.', aiKeyEmpty: 'Önce anahtarı yapıştır.',
+  aiKeyOauth: 'Bu bir Claude abonelik / oturum jetonu, API anahtarı değil. console.anthropic.com → API Keys\'ten "sk-ant-api…" ile başlayan bir anahtar oluştur.',
+  aiKeyWrong: 'Bu bir Anthropic API anahtarına benzemiyor ("sk-ant-" ile başlamalı).', aiTesting: 'Anahtar deneniyor…', aiSaved: 'Anahtar çalışıyor ✦ Claude hazır', aiDeleted: 'Kayıtlı anahtar silindi.',
+  aiOffline: 'Çevrimdışısın; Claude\'a ulaşılamaz. Yerel demo çevrimdışı çalışır.', aiServerHead: 'Gelişmiş: kendi sunucun üzerinden'
+});
+Object.assign(UI.en, {
+  provClaude: 'Claude · with your own API key', aiNotSet: 'First enter your API key in Settings → Atlas Assistant', aiSetup: 'Connect Claude (API key)', aiOutbound: 'Context sent to Claude',
+  aiClear: 'Clear chat', aiNote: 'Your question, this chat and the context items go to Anthropic. Ctrl+Enter sends.', aiLabel: m => `Claude · ${m}`, aiStop: 'Stop',
+  aiIntro: 'Hi! Talk with me about the open case, its scenes, sources, causal links or "what if…?" questions. You can ask about the book\'s other cases too. What are you curious about?',
+  aiExplain: 'The assistant connects to Claude with your own Anthropic account\'s API key (billed by Anthropic as you use it). Create a key at console.anthropic.com → API Keys and paste it here.',
+  aiKeyLbl: 'Anthropic API key', aiShow: 'Show', aiModelLbl: 'Model', aiTestSave: 'Test and save key', aiDel: 'Delete key', aiReady: 'Key saved, Claude is ready.',
+  aiKeyPrivacy: 'The key is stored only on this device; it never enters exports, transfer files or notes.', aiKeyEmpty: 'Paste the key first.',
+  aiKeyOauth: 'This is a Claude subscription / session token, not an API key. Create a key starting with "sk-ant-api…" at console.anthropic.com → API Keys.',
+  aiKeyWrong: 'This does not look like an Anthropic API key (it should start with "sk-ant-").', aiTesting: 'Testing the key…', aiSaved: 'Key works ✦ Claude is ready', aiDeleted: 'Saved key deleted.',
+  aiOffline: 'You are offline; Claude cannot be reached. The local demo works offline.', aiServerHead: 'Advanced: through your own server'
+});

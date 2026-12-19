@@ -117,7 +117,7 @@ function onClick(e) {
     case 'toy-reset': ['toy-p', 'toy-s', 'toy-r', 'toy-seed'].forEach(k => delete state.drafts[k]); state.toyOut = null; render(); break;
     case 'ctx-off': { const k = el.dataset.key; if (k.startsWith('note:')) state.chat.noteCtx = state.chat.noteCtx.filter(x => 'note:' + x !== k); else state.chat.off[k] = true; render(); break; }
     case 'ctx-reset': state.chat.off = {}; render(); break;
-    case 'ctx-act': pushLocal(localAction(CTX_ACTIONS[v][0]), t(CTX_ACTIONS[v][1])); break;
+    case 'ctx-act': if (curProv() === 'claude') sendClaude(t(CTX_ACTIONS[v][1]), state.view === 'practice' ? 'pchat' : 'chat'); else pushLocal(localAction(CTX_ACTIONS[v][0]), t(CTX_ACTIONS[v][1])); break;
     case 'send': sendChat(state.drafts[state.view === 'practice' ? 'pchat' : 'chat'] || ''); break;
     case 'ask': sendChat(el.dataset.q); break;
     case 'chat-prov': state.drafts['chat-prov'] = v; render(); break;
@@ -128,6 +128,12 @@ function onClick(e) {
     case 'remote-approve': approveRemote(); break;
     case 'remote-cancel': if (state.chat.pending) state.drafts[state.chat.pending.dk] = state.chat.pending.q; state.chat.pending = null; closeDialog(); toast(t('nothingSent'), 'info'); break;
     case 'remote-save': saveRemote(); break;
+    case 'ai-key-save': aiKeySave(); break;
+    case 'ai-key-del': aiKeyDel(); break;
+    case 'ai-key-show': { const i = document.getElementById('aikey'); if (i) i.type = i.type === 'password' ? 'text' : 'password'; break; }
+    case 'ai-stop': ClaudeProvider.cancel(); break;
+    case 'ai-retry': aiRetry(el.dataset.mid); break;
+    case 'ai-clear': { const st = chatStore(); if (!st.aiBusy) { st.msgs = []; if (st === state.chat) state.chat.error = null; render(); } break; }
     case 'ext': Platform.openExternal(el.dataset.url); break;
     case 'focus': { const f = document.getElementById(v); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } break; }
     case 'concept-tab': stopSens(); state.concept.tab = v; render(); break;

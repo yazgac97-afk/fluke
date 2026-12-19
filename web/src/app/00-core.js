@@ -26,7 +26,7 @@ const FAIL_STORE = /[?&]failstore=1/.test(location.search);
 const NATIVE = window.flukeNative || null;
 const CAP = (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ? window.Capacitor : null;
 const capPlugin = n => (CAP && CAP.Plugins && CAP.Plugins[n]) || null;
-const STORE_KEYS = ['prefs', 'resume', 'drafts', 'notes', 'exps', 'journal', 'pseed', 'remote'];
+const STORE_KEYS = ['prefs', 'resume', 'drafts', 'notes', 'exps', 'journal', 'pseed', 'remote', 'ai'];
 
 const WebBackend = {
   async loadAll() { const o = {}; for (const k of STORE_KEYS) { try { const v = localStorage.getItem('fa.' + k); if (v != null) o[k] = v; } catch (e) { } } return o; },

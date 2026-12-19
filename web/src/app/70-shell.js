@@ -187,6 +187,8 @@ function settingsHTML() {
       <fieldset><legend>${esc(t('motionLbl'))}</legend><div class="radios">${radio('set-motion', 'system', state.motionExplicit ? '' : 'system', t('motionSystem'))}${radio('set-motion', 'normal', state.motionExplicit ? state.motion : '', t('motionNormal'))}${radio('set-motion', 'reduced', state.motionExplicit ? state.motion : '', t('motionReduced'))}</div></fieldset>
       <button class="btn small" data-action="tour-restart">${esc(t('tourReplay'))}</button></section>
     <section class="sset" id="set-assistant"><h3>${esc(t('setAssistant'))}</h3>
+      ${aiSettingsHTML()}
+      <h4 class="small">${esc(t('aiServerHead'))}</h4>
       <p class="small">${esc(t('remoteExplain'))}</p>
       <label class="lbl" for="rurl">${esc(t('remoteUrl'))}</label><input type="text" id="rurl" inputmode="url" data-draft="r-url" data-fk="rurl" value="${esc(state.drafts['r-url'] ?? r.url ?? '')}" placeholder="https://…/api/assistant" spellcheck="false">
       <label class="row small chk"><input type="checkbox" data-draft-check="r-enabled" ${(state.drafts['r-enabled'] ?? (r.enabled ? '1' : '0')) === '1' ? 'checked' : ''}> ${esc(t('remoteEnable'))}</label>

@@ -1,6 +1,6 @@
 {
   "name": "fluke-atlas-mobile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Fluke Atlas Android app (Capacitor wrapper around the shared web bundle)",
   "license": "UNLICENSED",
