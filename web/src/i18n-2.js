@@ -237,3 +237,7 @@ Object.assign(UI.en, {
   aiKeyWrong: 'This does not look like an Anthropic API key (it should start with "sk-ant-").', aiTesting: 'Testing the key…', aiSaved: 'Key works ✦ Claude is ready', aiDeleted: 'Saved key deleted.',
   aiOffline: 'You are offline; Claude cannot be reached. The local demo works offline.', aiServerHead: 'Advanced: through your own server'
 });
+
+/* ===== v0.3 Trader Math shell ===== */
+Object.assign(UI.tr, { searchJump: 'Ara veya git…', textSize: 'Yazı boyutu', themeFlip: 'Koyu / açık tema', aiShort: 'AI', navPracticeShort: 'Pratik', theme_tm: 'Trader Math (açık)', 'theme_tm-dark': 'Trader Math (koyu)' });
+Object.assign(UI.en, { searchJump: 'Search or jump to…', textSize: 'Text size', themeFlip: 'Dark / light theme', aiShort: 'AI', navPracticeShort: 'Practice', theme_tm: 'Trader Math (light)', 'theme_tm-dark': 'Trader Math (dark)' });

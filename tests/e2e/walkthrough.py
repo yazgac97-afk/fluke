@@ -19,6 +19,10 @@ def fresh(ctx, url=URL, w=1440, h=900):
     pg.goto(url); pg.wait_for_function('() => window.__atlas && document.querySelector(".app")')
     return pg
 
+def set_theme(pg, th):
+    # v0.3: the theme lives in Settings (the Trader Math top bar has no theme menu)
+    pg.click('.tm-foot [data-action=settings-open]'); pg.check(f'.dialog input[data-action=set-theme][value="{th}"]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
+
 def main():
     with sync_playwright() as p:
         kw = {'args': ['--no-sandbox']}
@@ -29,7 +33,7 @@ def main():
 
         # ---- 1. fresh start: Turkish, dark, Kyoto first scene, paused; play/pause/scrub/skip/speed/open from catalog
         check('1.1 first launch is Turkish', S(pg, 's.lang') == 'tr' and pg.evaluate('document.documentElement.lang') == 'tr')
-        check('1.2 first launch is dark', pg.evaluate('document.documentElement.dataset.theme') == 'dark')
+        check('1.2 first launch is Trader Math (light)', pg.evaluate('document.documentElement.dataset.theme') == 'tm')
         check('1.3 opens Kyoto scene 1 paused', S(pg, '[s.caseId, s.sceneIdx, s.playing]') == ['kyoto-kokura-1945', 0, False])
         vis = pg.evaluate('''() => { const ok = sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; }; return { title: ok('.case-head h1'), date: ok('.scene-date'), place: ok('.scene-place'), num: ok('.chipx'), src: ok('.controls [data-action=open-source]'), play: ok('.playbtn'), tl: ok('.timeline') }; }''')
         check('1.4 title, date, place, scene number, source entry, player and timeline visible without scrolling', all(vis.values()), vis)
@@ -115,7 +119,7 @@ def main():
         pg.click('[data-action=path-back]'); check('5.2b back one choice', S(pg, 's.concept.path.length') == 0)
         pg.click('[data-action=concept-tab][data-v=hind]'); pg.click('[data-action=hind-next]'); pg.fill('#h1', 'Rejimler ayakta kalır'); pg.click('[data-action=hind-reveal]')
         check('5.3 hindsight: predictions shown unchanged beside the outcome', 'Rejimler ayakta kalır' in pg.locator('.grid2').inner_text() and S(pg, 's.concept.hind.stage') == 2)
-        check('5.3b return to related case', pg.locator('[data-action=open-case][data-id=arab-spring-2010]').count() == 1)
+        check('5.3b return to related case', pg.locator('.center [data-action=open-case][data-id=arab-spring-2010]').count() == 1)
         pg.click('[data-action=hind-reset]'); check('5.3c reset', S(pg, 's.concept.hind.stage') == 0)
 
         # ---- 6. Practice
@@ -134,19 +138,19 @@ def main():
 
         # ---- 7. TR/EN × Dark/Light/System/High contrast, changes while playing and with a draft
         pg.click('[data-action=stage-tab][data-v=scene]'); pg.fill('textarea[data-draft^="scene-"]', 'taslak not'); pg.click('.playbtn')
-        pg.click('.toolbar [data-action=lang][data-v=en]')
+        pg.click('.tm-side [data-action=lang][data-v=en]')
         check('7.1 language change keeps playback', S(pg, 's.playing') is True and S(pg, 's.lang') == 'en')
         check('7.2 draft survives language change', pg.locator('textarea[data-draft^="scene-"]').input_value() == 'taslak not')
         check('7.3 English UI', 'known' in pg.locator('.knowbox').inner_text().lower() and 'Scene' in pg.locator('.chipx').first.inner_text(), pg.locator('.knowbox').inner_text()[:80])
         for th, exp in [('light', 'light'), ('contrast', 'contrast'), ('dark', 'dark')]:
-            pg.select_option('#theme-tb', th); check(f'7.4 theme {th} while playing', pg.evaluate('document.documentElement.dataset.theme').startswith(exp) and S(pg, 's.playing') is True)
-        pg.emulate_media(color_scheme='light'); pg.select_option('#theme-tb', 'system')
+            set_theme(pg, th); check(f'7.4 theme {th} while playing', pg.evaluate('document.documentElement.dataset.theme').startswith(exp) and S(pg, 's.playing') is True)
+        pg.emulate_media(color_scheme='light'); set_theme(pg, 'system')
         check('7.5 System follows OS (light)', pg.evaluate('document.documentElement.dataset.theme') == 'light')
         pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(100)
         check('7.6 System reacts to OS change', pg.evaluate('document.documentElement.dataset.theme') == 'dark')
-        pg.select_option('#theme-tb', 'light'); pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(100)
+        set_theme(pg, 'light'); pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(100)
         check('7.7 explicit theme ignores OS change', pg.evaluate('document.documentElement.dataset.theme') == 'light')
-        pg.click('.playbtn'); pg.click('.toolbar [data-action=lang][data-v=tr]'); pg.select_option('#theme-tb', 'dark')
+        pg.click('.playbtn'); pg.click('.tm-side [data-action=lang][data-v=tr]'); set_theme(pg, 'dark')
         prefs = pg.evaluate('JSON.parse(localStorage.getItem("fa.prefs"))')
         check('7.8 explicit preference persisted', prefs['theme'] == 'dark' and prefs['lang'] == 'tr')
         pg.close()
@@ -154,7 +158,7 @@ def main():
         # migration of v0 prototype prefs + resume restored paused
         mctx = b.new_context(); mctx.add_init_script('''if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.clear(); localStorage.setItem("fa.prefs", JSON.stringify({lang:"en",theme:"light",motion:"normal",tourDone:true})); localStorage.setItem("fa.resume", JSON.stringify({view:"atlas",caseId:"kyoto-kokura-1945",sceneIdx:6,stageTab:"alt",bpId:"bp-cloud"})); }''')
         mg = mctx.new_page(); mg.goto(URL); mg.wait_for_function('() => window.__atlas')
-        check('7.9 v0 Dark/Light preference migrated', S(mg, '[s.lang, s.theme]') == ['en', 'light'] and mg.evaluate('document.documentElement.dataset.theme') == 'light')
+        check('7.9 v0 prefs migrated: language kept, Trader Math look applied once', S(mg, '[s.lang, s.theme]') == ['en', 'tm'] and mg.evaluate('document.documentElement.dataset.theme') == 'tm')
         check('7.10 returning user resumes view and scene, paused', S(mg, '[s.sceneIdx, s.stageTab, s.bpId, s.playing]') == [6, 'alt', 'bp-cloud', False])
         mctx.close()
 
@@ -168,7 +172,7 @@ def main():
             if w < 700:
                 small = q.evaluate('() => [...document.querySelectorAll(".bottombar button, .controls button, .toolbar button, .toolbar select")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.width < 44 || r.height < 44); }).map(e => e.textContent.trim() + ":" + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height))')
                 check(f'8.3 {w}px: touch targets ≥ 44 px', not small, small)
-                q.click('.bottombar [data-v=catalog]'); check(f'8.4 {w}px: catalog drawer has title and close', q.locator('.drawer-head h2').count() == 1)
+                q.click('.ctxbar [data-v=catalog]'); check(f'8.4 {w}px: catalog drawer has title and close', q.locator('.drawer-head h2').count() == 1)
                 q.keyboard.press('Escape'); check(f'8.5 {w}px: drawer dismissed by Escape/Back', S(q, 's.drawer') is None)
             if w == 884:
                 q.click('[data-action=stage-tab][data-v=alt]'); q.click('[data-action=bp][data-id=bp-cloud]'); q.fill('#bn-kyoto-kokura-1945-bp-cloud-D', 'katlanır taslak')

@@ -138,17 +138,20 @@ const Store = {
 /* ---------- state (filled by initState after the store has loaded) ---------- */
 const sysReduce = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const sysDark = () => !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-const THEMES = ['system', 'dark', 'light', 'contrast'];
+const THEMES = ['tm', 'tm-dark', 'system', 'dark', 'light', 'contrast'];
 let state = null;
 
 function migratePrefs(p) {
   const out = { ...(p || {}) };
   /* v0 prototype stored theme 'dark' | 'light' explicitly: those stay explicit choices */
-  if (!THEMES.includes(out.theme)) out.theme = 'dark';
+  if (!THEMES.includes(out.theme)) out.theme = 'tm';
+  /* v0.3: Trader Math look is applied once; the older themes stay selectable in Settings */
+  if (!out.tm03) { out.theme = 'tm'; out.tm03 = true; }
   out.lang = out.lang === 'en' ? 'en' : 'tr';
   if (!['normal', 'reduced'].includes(out.motion)) out.motion = undefined;
   out.tourDone = !!out.tourDone;
   out.inspW = clamp(+out.inspW || 340, 300, 520);
+  out.fs = clamp(+out.fs || 15, 13, 19);
   out.catCollapsed = !!out.catCollapsed; out.inspCollapsed = !!out.inspCollapsed;
   out.schema = SCHEMA_VERSION;
   return out;
@@ -161,7 +164,7 @@ function initState() {
   const sc = byId(startCase);
   state = {
     lang: prefs.lang, theme: prefs.theme, motion: prefs.motion || (sysReduce() ? 'reduced' : 'normal'), motionExplicit: !!prefs.motion,
-    tourDone: prefs.tourDone, tourStep: 0, inspW: prefs.inspW, catCollapsed: prefs.catCollapsed, inspCollapsed: prefs.inspCollapsed,
+    tourDone: prefs.tourDone, tm03: true, fs: prefs.fs, tourStep: 0, inspW: prefs.inspW, catCollapsed: prefs.catCollapsed, inspCollapsed: prefs.inspCollapsed,
     view: r && ['atlas', 'concepts', 'practice', 'notes'].includes(r.view) ? r.view : 'atlas',
     caseId: startCase, sceneIdx: r && isPlayable(sc) ? clamp(r.sceneIdx | 0, 0, sc.scenes.length - 1) : 0,
     playing: false, speed: 1, elapsed: 0, animate: true,
@@ -187,7 +190,7 @@ const t = (k, ...a) => { const v = (UI[state.lang] && UI[state.lang][k]) ?? UI.t
 const tx = o => (o == null ? '' : typeof o === 'string' ? o : (o[state.lang] ?? o.tr ?? ''));
 const TR = () => state.lang === 'tr';
 const resolvedTheme = () => state.theme === 'system' ? (sysDark() ? 'dark' : 'light') : state.theme === 'contrast' ? (sysDark() ? 'contrast' : 'contrast-light') : state.theme;
-function prefsObj() { return { schema: SCHEMA_VERSION, lang: state.lang, theme: state.theme, motion: state.motionExplicit ? state.motion : undefined, tourDone: state.tourDone, inspW: state.inspW, catCollapsed: state.catCollapsed, inspCollapsed: state.inspCollapsed }; }
+function prefsObj() { return { schema: SCHEMA_VERSION, tm03: true, fs: state.fs, lang: state.lang, theme: state.theme, motion: state.motionExplicit ? state.motion : undefined, tourDone: state.tourDone, inspW: state.inspW, catCollapsed: state.catCollapsed, inspCollapsed: state.inspCollapsed }; }
 function savePrefs() { const p = prefsObj(); Platform.mirrorPrefs(p); return Store.set('prefs', p); }
 
 /* ---------- data helpers ---------- */

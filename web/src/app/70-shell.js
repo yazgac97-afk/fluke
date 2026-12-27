@@ -10,21 +10,53 @@ function inspectorToggles() {
   const b = (tab, label) => `<button class="btn tb" data-action="insp-toggle" data-v="${tab}" aria-pressed="${open && state.rightTab === tab}">${esc(label)}</button>`;
   return state.view === 'atlas' ? b('source', t('sources')) + b('assistant', t('assistant')) : b('assistant', t('assistant'));
 }
+/* ---------- v0.3 Trader Math shell: sidebar + top bar ---------- */
+const TM_IC = {
+  atlas: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+  concepts: '<path d="M3 13c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/><path d="M3 20h18"/>',
+  practice: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+  notes: '<path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h4"/>',
+  search: '<path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/>',
+  side: '<path d="M4 5h16v14H4zM9.5 5v14"/>',
+  gear: '<path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  half: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>',
+  aa: '<path d="M3 19l5-13 5 13M4.8 14.5h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
+  source: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/>',
+  spark: '<path d="M12 3.5 13.7 8.3 18.5 10l-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/>',
+  scenes: '<path d="M4 6h16M4 12h16M4 18h10"/>', journal: '<path d="M6 3h12v18H6zM9 7h6M9 11h6"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+};
+const tmIc = k => `<svg class="tm-ic" viewBox="0 0 24 24" aria-hidden="true">${TM_IC[k] || ''}</svg>`;
+const sideCollapsed = () => state.layout === 'fold' || (state.layout === 'desk' && state.catCollapsed);
+function sideHTML() {
+  const rail = sideCollapsed();
+  const nav = VIEWS.map(([v, k]) => `<button class="tm-mi" data-action="view" data-v="${v}" aria-current="${state.view === v ? 'page' : 'false'}" title="${esc(t(k))}">${tmIc(v)}<span>${esc(t(k))}</span></button>`).join('');
+  const top = `<div class="tm-top"><span class="brand">${brandSVG}<span class="brand-name">Fluke Atlas</span></span>${state.layout === 'desk' ? `<button class="tm-ib" data-action="${rail ? 'cat-expand' : 'cat-collapse'}" aria-label="${esc(t(rail ? 'expandPanel' : 'collapsePanel'))}" title="${esc(t(rail ? 'expandPanel' : 'collapsePanel'))}">${tmIc('side')}</button>` : ''}</div>`;
+  const find = `<button class="tm-find" data-action="search-open" aria-keyshortcuts="Control+K" aria-label="${esc(t('searchJump'))}">${tmIc('search')}<span>${esc(t('searchJump'))}</span><kbd>Ctrl K</kbd></button>`;
+  const tree = rail ? '' : `<section class="tm-tree" aria-label="${esc(t('catalog'))}"><h2>${esc(t('catalog'))}</h2>${catalogHTML()}</section>`;
+  const foot = `<div class="tm-foot"><button class="tm-mi" data-action="settings-open" title="${esc(t('settings'))}">${tmIc('gear')}<span>${esc(t('settings'))}</span></button>${rail ? '' : `<button class="tm-ib" data-action="theme-flip" aria-label="${esc(t('themeFlip'))}" title="${esc(t('themeFlip'))}">${tmIc('half')}</button><div class="lang" role="group" aria-label="${esc(t('langLbl'))}"><button data-action="lang" data-v="en" aria-pressed="${state.lang === 'en'}" lang="en">EN</button><button data-action="lang" data-v="tr" aria-pressed="${state.lang === 'tr'}" lang="tr">TR</button></div>`}</div>`;
+  return `${top}${find}<nav class="tm-nav" aria-label="${esc(t('workspaces'))}">${nav}</nav>${tree}${foot}`;
+}
+function crumbsHTML() {
+  const v = VIEWS.find(x => x[0] === state.view); const sep = `<i aria-hidden="true">${tmIc('chev')}</i>`;
+  if (state.view !== 'atlas') return `<b>${esc(t(v[1]))}</b>`;
+  if (state.coverageFull) return `<span>${esc(t(v[1]))}</span>${sep}<b>${esc(t('coverageTitle'))}</b>`;
+  const c = cur(); if (!c) return `<b>${esc(t(v[1]))}</b>`;
+  const ch = CHAPTERS[c.ch - 1];
+  return `<span>${esc(t(v[1]))}</span>${sep}<span title="${esc(ch ? tx(ch.title) : '')}">${esc(t('chShort'))} ${c.ch}</span>${sep}<b>${esc(tx(c.title))}</b>`;
+}
 function toolbarHTML() {
-  const L0 = state.layout;
-  const nav = `<nav class="nav" aria-label="${esc(t('workspaces'))}">${VIEWS.map(([v, k, ic]) => `<button class="navbtn" data-action="view" data-v="${v}" aria-current="${state.view === v ? 'page' : 'false'}"><span aria-hidden="true">${ic}</span> ${esc(t(k))}</button>`).join('')}</nav>`;
-  const search = `<button class="btn tb search-btn" data-action="search-open" aria-keyshortcuts="Control+K"><span aria-hidden="true">⌕</span> ${esc(t('searchBtn'))}${L0 === 'desk' ? ' <kbd>Ctrl K</kbd>' : ''}</button>`;
-  if (L0 === 'phone') {
-    return `<header class="toolbar compact"><span class="brand">${brandSVG}<span class="sr-only">Fluke Atlas</span></span>
-      <label class="wsel"><span class="sr-only">${esc(t('workspaces'))}</span><select data-action="mview" aria-label="${esc(t('workspaces'))}">${VIEWS.map(([v, k]) => `<option value="${v}" ${state.view === v ? 'selected' : ''}>${esc(t(k))}</option>`).join('')}</select></label>
-      <span class="spacer"></span><button class="btn icon tb" data-action="search-open" aria-label="${esc(t('searchBtn'))}">⌕</button><button class="btn icon tb" data-action="settings-open" aria-label="${esc(t('settings'))}">⚙</button></header>`;
+  if (state.layout === 'phone') {
+    const v = VIEWS.find(x => x[0] === state.view);
+    return `<header class="toolbar tm-bar compact"><span class="tm-logo brand">${brandSVG}<span class="sr-only">Fluke Atlas</span></span><h1 class="tm-title">${esc(t(v[1]))}</h1>
+      <button class="btn icon tb" data-action="search-open" aria-label="${esc(t('searchBtn'))}">${tmIc('search')}</button><button class="btn icon tb" data-action="fs-step" aria-label="${esc(t('textSize'))}" title="${esc(t('textSize'))}">${tmIc('aa')}</button><button class="btn icon tb" data-action="settings-open" aria-label="${esc(t('settings'))}">${tmIc('gear')}</button></header>`;
   }
-  if (L0 === 'fold') {
-    return `<header class="toolbar"><span class="brand">${brandSVG}<span class="brand-name">Fluke Atlas</span></span>${nav}<span class="spacer"></span>${search}
-      <div class="menu-wrap"><button class="btn tb" data-action="menu" aria-expanded="${state.dialog === 'menu'}" aria-haspopup="true">${esc(t('menu'))} ▾</button></div></header>`;
-  }
-  return `<header class="toolbar"><span class="brand">${brandSVG}<span class="brand-name">Fluke Atlas</span></span>${nav}<span class="spacer"></span>
-    ${search}${inspectorToggles()}${themeSelectHTML('theme-tb')}${langSeg()}<button class="btn tb" data-action="settings-open">⚙ ${esc(t('settings'))}</button></header>`;
+  const m = inspectorMode(); const act = m === 'drawer' ? 'insp-open' : 'insp-toggle';
+  const open = tab => (m === 'pane' && inspectorTabs().tab === tab) || (m === 'drawer' && state.drawer === 'inspector' && state.rightTab === tab);
+  const src = state.view === 'atlas' && !state.coverageFull ? `<button class="btn tb tm-chat" data-action="${act}" data-v="source" aria-pressed="${open('source')}">${tmIc('source')}<span>${esc(t('sourceCard'))}</span></button>` : '';
+  return `<header class="toolbar tm-bar"><nav class="tm-crumbs" aria-label="${esc(t('workspaces'))}">${crumbsHTML()}</nav>
+    <button class="btn tb tm-aa" data-action="fs-step" aria-label="${esc(t('textSize'))}" title="${esc(t('textSize'))}">${tmIc('aa')}</button>${src}<button class="btn tb tm-ai" data-action="${act}" data-v="assistant" aria-pressed="${open('assistant')}">${tmIc('spark')}<span>${esc(t('assistant'))}</span></button></header>`;
 }
 function menuHTML() {
   return `<div class="menu-pop" role="menu" aria-label="${esc(t('menu'))}">${inspectorToggles()}<div class="row">${themeSelectHTML('theme-menu')}${langSeg()}</div><button class="btn" data-action="settings-open">⚙ ${esc(t('settings'))}</button></div>`;
@@ -69,7 +101,7 @@ function catalogHTML() {
         <label class="row small chk"><input type="checkbox" data-action="only-playable" ${state.onlyPlayable ? 'checked' : ''}> ${esc(t('onlyPlayable'))}</label>`;
     body = `<div class="col">
       <input type="search" data-draft="catq" data-fk="catq" value="${esc(state.q)}" placeholder="${esc(t('search'))}" aria-label="${esc(t('search'))}">
-      ${state.layout === 'phone' ? `<details class="fgroup" ${nf ? 'open' : ''}><summary>${esc(t('filters'))}${nf ? ` (${nf})` : ''}</summary><div class="fgrid">${filters}</div></details>` : `<div class="fgrid">${filters}</div>`}
+      ${state.layout === 'phone' || catalogMode() !== 'pane' ? `<details class="fgroup" ${nf ? 'open' : ''}><summary>${esc(t('filters'))}${nf ? ` (${nf})` : ''}</summary><div class="fgrid">${filters}</div></details>` : `<div class="fgrid">${filters}</div>`}
       <div class="row small"><span class="muted" role="status">${esc(t('resultCount', list.length, CASES.length))}</span><span class="spacer"></span>${filtered ? `<button class="btn small" data-action="cat-clear">${esc(t('clearFilters'))}</button>` : ''}
         <button class="btn small ghost" data-action="ch-all" data-v="1" aria-label="${esc(t('expandAll'))}" title="${esc(t('expandAll'))}">▾▾</button><button class="btn small ghost" data-action="ch-all" data-v="0" aria-label="${esc(t('collapseAll'))}" title="${esc(t('collapseAll'))}">▸▸</button></div>
       <div class="legend small"><span><span class="ci-icon play" aria-hidden="true">▶</span> ${esc(t('playable'))}</span><span><span class="ci-icon inv" aria-hidden="true">○</span> ${esc(t('inventory'))}</span><span><span class="cflag conflict" aria-hidden="true">⚠</span> ${esc(t('st_conflict'))}</span><span><span class="cflag pend" aria-hidden="true">◔</span> ${esc(t('reviewPending'))}</span><span><span class="cflag hold" aria-hidden="true">◐</span> ${esc(t('hold'))}</span></div>
@@ -233,10 +265,11 @@ function dialogHTML() {
 }
 
 /* ---------- panes, drawers, rails ---------- */
-function catalogMode() { if (state.view !== 'atlas' || state.coverageFull) return 'none'; if (state.layout === 'desk') return state.catCollapsed ? 'rail' : 'pane'; return 'drawer'; }
+/* v0.3: on the desktop the catalogue lives in the sidebar (Trader Math course tree); collapsed sidebar or fold → drawer */
+function catalogMode() { if (state.view !== 'atlas' || state.coverageFull) return 'none'; if (state.layout === 'desk' && !state.catCollapsed) return 'side'; return 'drawer'; }
 function inspectorMode() {
   if (state.layout === 'phone') return 'drawer';
-  const w = window.innerWidth; const cat = catalogMode(); const catW = cat === 'pane' ? 256 + 12 : cat === 'rail' ? 44 + 12 : 0;
+  const w = window.innerWidth; const cat = catalogMode(); const catW = (cat === 'pane' ? 256 + 12 : cat === 'rail' ? 44 + 12 : 0) + (sideCollapsed() ? 64 : 288);
   /* keep the scene dominant: when the centre would drop below a readable width the inspector becomes a drawer */
   if (w - catW - state.inspW - 36 < (state.layout === 'fold' ? 520 : 600)) return 'drawer';
   return state.inspCollapsed ? 'rail' : 'pane';
@@ -274,19 +307,23 @@ function drawerHTML() {
 }
 /* fold / tablet: labeled controls for the panels that became drawers */
 function ctxBarHTML() {
-  if (state.layout === 'phone') return '';
   const items = [];
-  if (catalogMode() === 'drawer') items.push(`<button class="btn small" data-action="drawer" data-v="catalog">☰ ${esc(t('catalog'))}</button>`);
-  if (inspectorMode() === 'drawer') { if (state.view === 'atlas' && !state.coverageFull) items.push(`<button class="btn small" data-action="insp-open" data-v="source">◉ ${esc(t('sourceCard'))}</button>`); items.push(`<button class="btn small" data-action="insp-open" data-v="assistant">◆ ${esc(t('assistant'))}</button>`); }
-  return items.length ? `<nav class="ctxbar" aria-label="${esc(t('panels'))}">${items.join('')}</nav>` : '';
+  const chip = (act, v, ic, label) => `<button class="btn small tm-chip" data-action="${act}" data-v="${v}">${tmIc(ic)}<span>${esc(label)}</span></button>`;
+  if (state.layout === 'phone') {
+    if (state.view === 'atlas') { items.push(chip('drawer', 'catalog', 'list', t('catalog'))); if (isPlayable(cur()) && !state.coverageFull) items.push(chip('dialog', 'scenes', 'scenes', t('scenesShort'))); if (!state.coverageFull) items.push(chip('insp-open', 'source', 'source', t('sourceCard'))); }
+    else if (state.view === 'practice') items.push(chip('drawer', 'journal', 'journal', t('pJournalShort')));
+    else if (state.view === 'notes') items.push(chip('focus', 'gn', 'plus', t('newNote')));
+    else ['sens', 'path', 'hind'].forEach(k => items.push(`<button class="btn small tm-chip" data-action="concept-tab" data-v="${k}" aria-pressed="${state.concept.tab === k}"><span>${esc(t('cs_' + k))}</span></button>`));
+    return items.length ? `<nav class="ctxbar tm-ctx" aria-label="${esc(t('panels'))}">${items.join('')}</nav>` : '';
+  }
+  if (catalogMode() === 'drawer') items.push(chip('drawer', 'catalog', 'list', t('catalog')));
+  return items.length ? `<nav class="ctxbar tm-ctx" aria-label="${esc(t('panels'))}">${items.join('')}</nav>` : '';
 }
+/* phone: Trader Math 5-tab bottom bar — the four workspaces with the assistant as the orange pill in the middle */
 function bottomBarHTML() {
   if (state.layout !== 'phone') return '';
-  const b = (act, v, ic, label, extra = '') => `<button class="bb" data-action="${act}" data-v="${v}" ${extra}><span aria-hidden="true">${ic}</span><span>${esc(label)}</span></button>`;
-  let items = '';
-  if (state.view === 'atlas') items = b('drawer', 'catalog', '☰', t('catalog')) + (isPlayable(cur()) ? b('dialog', 'scenes', '≡', t('scenesShort')) : '') + b('insp-open', 'source', '◉', t('sources')) + b('insp-open', 'assistant', '◆', t('assistant'));
-  else if (state.view === 'practice') items = b('drawer', 'journal', '▤', t('pJournalShort')) + b('insp-open', 'assistant', '◆', t('assistant'));
-  else if (state.view === 'notes') items = b('focus', 'gn', '+', t('newNote')) + b('insp-open', 'assistant', '◆', t('assistant'));
-  else items = ['sens', 'path', 'hind'].map(k => b('concept-tab', k, k === 'sens' ? '∿' : k === 'path' ? '⑂' : '⟲', t('cs_' + k))).join('') + b('insp-open', 'assistant', '◆', t('assistant'));
-  return `<nav class="bottombar" aria-label="${esc(t('panels'))}">${items}</nav>`;
+  const b = (v, k) => `<button class="bb" data-action="view" data-v="${v}" aria-current="${state.view === v ? 'page' : 'false'}">${tmIc(v)}<span>${esc(t(k))}</span></button>`;
+  const aiOpen = state.drawer === 'inspector' && inspectorTabs().tab === 'assistant';
+  const ai = `<button class="bb bb-ai" data-action="insp-open" data-v="assistant" aria-pressed="${aiOpen}"><i class="pill">${tmIc('spark')}</i><span>${esc(t('aiShort'))}</span></button>`;
+  return `<nav class="bottombar tm-bn" aria-label="${esc(t('workspaces'))}">${b('atlas', 'navAtlas')}${b('concepts', 'navConcepts')}${ai}${b('practice', 'navPracticeShort')}${b('notes', 'navNotes')}</nav>`;
 }

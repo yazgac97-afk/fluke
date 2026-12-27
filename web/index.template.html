@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="tm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#191F27">
+<meta name="theme-color" content="#131317">
 <meta name="description" content="Fluke Atlas — an interactive atlas of contingency, evidence and historical interpretation.">
 <title>Fluke Atlas</title>
 <link rel="icon" href="data:image/svg+xml,__FAVICON__">
@@ -14,7 +14,7 @@
 (function () {
   var p = {}; try { p = JSON.parse(localStorage.getItem('fa.prefs.mirror') || localStorage.getItem('fa.prefs') || '{}') || {}; } catch (e) { }
   var dark = !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-  var th = p.theme === 'light' ? 'light' : p.theme === 'system' ? (dark ? 'dark' : 'light') : p.theme === 'contrast' ? (dark ? 'contrast' : 'contrast-light') : 'dark';
+  var th = !p.tm03 || !p.theme || p.theme === 'tm' ? 'tm' : p.theme === 'tm-dark' ? 'tm-dark' : p.theme === 'light' ? 'light' : p.theme === 'system' ? (dark ? 'dark' : 'light') : p.theme === 'contrast' ? (dark ? 'contrast' : 'contrast-light') : 'dark';
   document.documentElement.setAttribute('data-theme', th);
   if (p.lang === 'en') document.documentElement.lang = 'en';
 })();

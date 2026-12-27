@@ -73,6 +73,8 @@ function onClick(e) {
     case 'all-labels': state.allLabels = !state.allLabels; render(); break;
     case 'edge-list': state.edgeList = !state.edgeList; render(); break;
     case 'theme': state.theme = v; savePrefs(); render(); break;
+    case 'theme-flip': { const pair = { tm: 'tm-dark', 'tm-dark': 'tm', dark: 'light', light: 'dark', contrast: 'tm', system: 'tm' }; state.theme = pair[state.theme] || 'tm'; savePrefs(); render(); break; }
+    case 'fs-step': { const steps = [14, 15, 16, 17, 18]; const i = steps.findIndex(x => x > state.fs); state.fs = i < 0 ? steps[0] : steps[i]; savePrefs(); render(); announce(t('textSize') + ': ' + state.fs + ' px'); break; }
     case 'lang': state.lang = v; SEARCH_INDEX = null; savePrefs(); render(); break;
     case 'toggle-play': state.playing ? pause() : play(); break;
     case 'prev': goScene(state.sceneIdx - 1); break;

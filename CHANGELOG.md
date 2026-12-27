@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 — Trader Math look
+- New shell modelled on Trader Math Course: dark sidebar with the brand, "Search or jump to… Ctrl K", the four
+  workspaces with icons, the catalogue as a chapter tree (numbered chapters, case rows) and Settings + dark/light +
+  EN/TR at the bottom; dark top bar with breadcrumbs (Atlas › Ch. N › case), Aa text size, Source card and the orange
+  Atlas Assistant button; light work area and Roboto Flex (embedded, SIL OFL).
+- Unfolded Z Fold / tablet: icon rail + the same top bar; the catalogue opens as a drawer.
+- Phone: dark top bar and a 5-tab bottom bar (Atlas, Concept Lab, AI pill, Practice, Notes); case actions
+  (catalogue, scenes, source card) sit as chips under the top bar.
+- New themes "Trader Math (light)" (default, applied once on update) and "Trader Math (dark)"; the earlier themes
+  remain in Settings. Notes, scenarios, journal, drafts and the saved API key are untouched.
+
 ## v0.2.0 — Claude assistant
 - Atlas Assistant can now talk to Claude with the user's own Anthropic API key (Settings → Atlas Assistant:
   paste key, "Test and save key", choose Sonnet / Opus / Haiku). Real conversation with memory of the chat,

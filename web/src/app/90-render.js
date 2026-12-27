@@ -1,11 +1,11 @@
 /* ---------- render: one state → one DOM; drafts, focus and scroll positions survive every render ---------- */
 const layoutMode = () => { const w = window.innerWidth; return w < 700 ? 'phone' : w < 1100 ? 'fold' : 'desk'; };
-const THEME_COLORS = { dark: { bg: '#101419', bar: '#191F27' }, light: { bg: '#EDF2F5', bar: '#E4EBF0' }, contrast: { bg: '#000000', bar: '#000000' }, 'contrast-light': { bg: '#FFFFFF', bar: '#FFFFFF' } };
+const THEME_COLORS = { tm: { bg: '#FFFFFF', bar: '#131317' }, 'tm-dark': { bg: '#1A1B20', bar: '#131317' }, dark: { bg: '#101419', bar: '#191F27' }, light: { bg: '#EDF2F5', bar: '#E4EBF0' }, contrast: { bg: '#000000', bar: '#000000' }, 'contrast-light': { bg: '#FFFFFF', bar: '#FFFFFF' } };
 let lastChrome = null;
 function applyTheme() {
   const th = resolvedTheme(); const de = document.documentElement;
-  de.dataset.theme = th; de.lang = state.lang; de.dataset.motion = state.motion;
-  if (lastChrome !== th) { lastChrome = th; Platform.setChrome(th.startsWith('contrast') ? (th === 'contrast' ? 'dark' : 'light') : th, THEME_COLORS[th]); const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_COLORS[th].bar); }
+  de.dataset.theme = th; de.lang = state.lang; de.dataset.motion = state.motion; de.style.setProperty('--fs', state.fs + 'px');
+  if (lastChrome !== th) { lastChrome = th; Platform.setChrome(th.startsWith('contrast') ? (th === 'contrast' ? 'dark' : 'light') : th.startsWith('tm') ? 'dark' : th, THEME_COLORS[th]); const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_COLORS[th].bar); }
 }
 function centerHTML() {
   if (state.view === 'atlas') return state.coverageFull ? coverageFullHTML() : stageHTML();
@@ -31,8 +31,10 @@ function render() {
   applyTheme();
   const catM = catalogMode(), inspM = inspectorMode();
   const cls = ['workspace', 'cat-' + catM, 'insp-' + inspM].join(' ');
-  root.innerHTML = `<div class="app layout-${state.layout} view-${state.view}">${toolbarHTML()}${ctxBarHTML()}
-    <div class="${cls}" style="--insp-w:${state.inspW}px">${catalogPaneHTML()}<main class="center" id="center" data-scroll-key="center-${state.view}-${state.coverageFull ? 'cv' : state.caseId}" tabindex="-1">${centerHTML()}</main>${inspectorHTML()}</div>
+  /* v0.3 Trader Math shell: dark sidebar (desk: full, fold: icon rail) + dark top bar + light work area; phone: top bar + 5-tab bottom bar */
+  const side = state.layout === 'phone' ? '' : `<aside class="tm-side${sideCollapsed() ? ' rail' : ''}" data-scroll-key="tm-side" aria-label="${esc(t('workspaces'))}">${sideHTML()}</aside>`;
+  root.innerHTML = `<div class="app tm-shell layout-${state.layout} view-${state.view}${side ? ' has-side' + (sideCollapsed() ? ' side-rail' : '') : ''}">${side}<div class="tm-main">${toolbarHTML()}${ctxBarHTML()}
+    <div class="${cls}" style="--insp-w:${state.inspW}px">${catalogPaneHTML()}<main class="center" id="center" data-scroll-key="center-${state.view}-${state.coverageFull ? 'cv' : state.caseId}" tabindex="-1">${centerHTML()}</main>${inspectorHTML()}</div></div>
     ${bottomBarHTML()}${drawerHTML()}${dialogHTML()}
     <div id="live" class="sr-only" aria-live="polite"></div></div>`;
   document.querySelectorAll('.pbody, .insp-scroll, .drawer-body, .msgs').forEach((el, i) => { el.dataset.scrollKey = el.dataset.scrollKey || (el.className.split(' ')[0] + i); });
